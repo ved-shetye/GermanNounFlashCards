@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Volume2, CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
 import { speakGerman } from '../utils/speech';
 import { sounds } from '../utils/soundEffects';
