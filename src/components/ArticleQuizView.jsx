@@ -21,9 +21,25 @@ export default function ArticleQuizView({
 
   const currentItem = roundNouns[currentIndex];
 
+  const feedbackTimeRef = useRef(0);
+
   useEffect(() => {
     setSelectedArticle(null);
+    feedbackTimeRef.current = 0;
   }, [currentIndex]);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Enter' && selectedArticle !== null) {
+        if (Date.now() - feedbackTimeRef.current > 200) {
+          e.preventDefault();
+          handleNext();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedArticle, currentIndex, roundNouns, stats, missed]);
 
   if (!roundNouns || roundNouns.length === 0) {
     return (
@@ -36,6 +52,7 @@ export default function ArticleQuizView({
   const handleSelectArticle = (art) => {
     if (selectedArticle !== null) return; // Prevent double selection
 
+    feedbackTimeRef.current = Date.now();
     setSelectedArticle(art);
     const isCorrect = art.toLowerCase() === currentItem.article.toLowerCase();
 

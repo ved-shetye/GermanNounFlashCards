@@ -45,11 +45,14 @@ export default function AudioQuizView({
     }
   };
 
+  const canAdvanceRef = useRef(false);
+
   useEffect(() => {
     setUserInput('');
     setSelectedArticle('');
     setShowHint(false);
     setFeedback(null);
+    canAdvanceRef.current = false;
 
     if (inputRef.current) {
       inputRef.current.focus();
@@ -62,6 +65,19 @@ export default function AudioQuizView({
 
     return () => clearTimeout(timer);
   }, [currentIndex, vocabList]);
+
+  // Global keydown listener for 2nd Enter key ONLY (when feedback is active and ready to advance)
+  useEffect(() => {
+    const handleGlobalKeyDown = (e) => {
+      if (e.key === 'Enter' && feedback !== null && canAdvanceRef.current) {
+        e.preventDefault();
+        e.stopPropagation();
+        handleNext();
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, [feedback, currentIndex, vocabList, stats, incorrectList]);
 
   if (!vocabList || vocabList.length === 0) {
     return (
@@ -76,27 +92,41 @@ export default function AudioQuizView({
     if (inputRef.current) inputRef.current.focus();
   };
 
-  const checkAnswer = () => {
-    if (feedback !== null) {
-      handleNext();
-      return;
-    }
+  const handleCheckAnswer = () => {
+    if (feedback !== null) return;
 
     const cleanInput = userInput.trim().toLowerCase();
     if (!cleanInput && !selectedArticle) return;
 
+    const targetArticle = (currentItem.article || '').toLowerCase().trim();
     const targetWord = currentItem.word.toLowerCase().trim();
     const targetFull = (currentItem.fullGerman || `${currentItem.article} ${currentItem.word}`).toLowerCase().trim();
-    const userFull = selectedArticle ? `${selectedArticle} ${cleanInput}` : cleanInput;
 
     let isCorrect = false;
-    if (
-      userFull === targetFull ||
-      cleanInput === targetFull ||
-      cleanInput === targetWord
-    ) {
-      isCorrect = true;
+
+    if (targetArticle && selectedArticle && selectedArticle.toLowerCase() !== targetArticle) {
+      isCorrect = false;
+    } else {
+      const userFull = selectedArticle ? `${selectedArticle} ${cleanInput}` : cleanInput;
+      const firstWord = cleanInput.split(' ')[0];
+
+      if (targetArticle && ['der', 'die', 'das'].includes(firstWord)) {
+        if (firstWord !== targetArticle) {
+          isCorrect = false;
+        } else {
+          const restWord = cleanInput.split(' ').slice(1).join(' ');
+          isCorrect = (userFull === targetFull || cleanInput === targetFull || restWord === targetWord);
+        }
+      } else {
+        isCorrect = (
+          userFull === targetFull ||
+          cleanInput === targetFull ||
+          cleanInput === targetWord
+        );
+      }
     }
+
+    canAdvanceRef.current = false;
 
     if (isCorrect) {
       setFeedback('correct');
@@ -110,9 +140,15 @@ export default function AudioQuizView({
       setIncorrectList((prev) => [...prev, currentItem]);
       onIncorrectAnswer(currentItem);
     }
+
+    setTimeout(() => {
+      canAdvanceRef.current = true;
+    }, 300);
   };
 
   const handleNext = () => {
+    if (feedback !== null && !canAdvanceRef.current) return;
+
     if (currentIndex + 1 < vocabList.length) {
       setCurrentIndex((prev) => prev + 1);
     } else {
@@ -128,7 +164,12 @@ export default function AudioQuizView({
   const handleKeyDown = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      checkAnswer();
+      e.stopPropagation();
+      if (feedback === null) {
+        handleCheckAnswer();
+      } else if (canAdvanceRef.current) {
+        handleNext();
+      }
     }
   };
 
@@ -275,7 +316,7 @@ export default function AudioQuizView({
 
           <button
             type="button"
-            onClick={checkAnswer}
+            onClick={feedback !== null ? handleNext : handleCheckAnswer}
             className="flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition-all active:scale-98 cursor-pointer"
           >
             <span>{feedback !== null ? 'Next Audio Card' : 'Check Answer'}</span>

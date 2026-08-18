@@ -1,5 +1,5 @@
-import React from 'react';
-import { Search, ArrowRightLeft, Layers } from 'lucide-react';
+import React, { useRef } from 'react';
+import { Search, ArrowRightLeft, Layers, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export default function CategorySelector({
   sheets,
@@ -12,44 +12,88 @@ export default function CategorySelector({
   totalCount,
   activeMode
 }) {
+  const scrollRef = useRef(null);
+
+  const handleWheel = (e) => {
+    if (scrollRef.current && e.deltaY !== 0) {
+      scrollRef.current.scrollLeft += e.deltaY;
+    }
+  };
+
+  const scrollLeft = () => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollBy({ left: -200, behavior: 'smooth' });
+    }
+  };
+
+  const scrollRight = () => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollBy({ left: 200, behavior: 'smooth' });
+    }
+  };
+
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs mb-6 transition-colors">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         {/* Left: Category / Sheet Selection */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0 scrollbar-none">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 mr-2 shrink-0">
+        <div className="flex items-center gap-1 flex-1 min-w-0 max-w-full">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 mr-1 shrink-0">
             <Layers size={15} />
-            <span>Category:</span>
+            <span className="hidden sm:inline">Category:</span>
           </div>
 
           <button
-            onClick={() => setSelectedSheet('ALL')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-              selectedSheet === 'ALL'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-            }`}
+            type="button"
+            onClick={scrollLeft}
+            className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
+            title="Scroll Left"
           >
-            All Categories ({totalCount})
+            <ChevronLeft size={16} />
           </button>
 
-          {sheets.map((sheet) => (
+          <div
+            ref={scrollRef}
+            onWheel={handleWheel}
+            className="flex items-center gap-2 overflow-x-auto py-1 scrollbar-none flex-1 min-w-0 scroll-smooth"
+          >
             <button
-              key={sheet}
-              onClick={() => setSelectedSheet(sheet)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                selectedSheet === sheet
+              onClick={() => setSelectedSheet('ALL')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
+                selectedSheet === 'ALL'
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
               }`}
             >
-              {sheet}
+              All Categories ({totalCount})
             </button>
-          ))}
+
+            {sheets.map((sheet) => (
+              <button
+                key={sheet}
+                onClick={() => setSelectedSheet(sheet)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
+                  selectedSheet === sheet
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+              >
+                {sheet}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={scrollRight}
+            className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
+            title="Scroll Right"
+          >
+            <ChevronRight size={16} />
+          </button>
         </div>
 
         {/* Right: Direction & Search */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
           {activeMode === 'wordQuiz' && (
             <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700">
               <button

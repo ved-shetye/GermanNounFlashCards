@@ -22,15 +22,34 @@ export default function QuizView({
 
   const currentItem = vocabList[currentIndex];
 
+  const canAdvanceRef = useRef(false);
+
   useEffect(() => {
-    if (inputRef.current) {
-      inputRef.current.focus();
-    }
     setUserInput('');
     setSelectedArticle('');
     setShowHint(false);
     setFeedback(null);
+    canAdvanceRef.current = false;
+    const timer = setTimeout(() => {
+      if (inputRef.current) {
+        inputRef.current.focus();
+      }
+    }, 50);
+    return () => clearTimeout(timer);
   }, [currentIndex, vocabList]);
+
+  // Global keydown listener for 2nd Enter key ONLY (when feedback is active and ready to advance)
+  useEffect(() => {
+    const handleGlobalKeyDown = (e) => {
+      if (e.key === 'Enter' && feedback !== null && canAdvanceRef.current) {
+        e.preventDefault();
+        e.stopPropagation();
+        handleNext();
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, [feedback, currentIndex, vocabList, stats, incorrectList]);
 
   if (!vocabList || vocabList.length === 0) {
     return (
@@ -51,11 +70,8 @@ export default function QuizView({
     }
   };
 
-  const checkAnswer = () => {
-    if (feedback !== null) {
-      handleNext();
-      return;
-    }
+  const handleCheckAnswer = () => {
+    if (feedback !== null) return;
 
     const cleanInput = userInput.trim().toLowerCase();
     if (!cleanInput && !selectedArticle) return;
@@ -75,18 +91,35 @@ export default function QuizView({
         isCorrect = true;
       }
     } else {
+      const targetArticle = (currentItem.article || '').toLowerCase().trim();
       const targetWord = currentItem.word.toLowerCase().trim();
       const targetFull = (currentItem.fullGerman || `${currentItem.article} ${currentItem.word}`).toLowerCase().trim();
-      const userFull = selectedArticle ? `${selectedArticle} ${cleanInput}` : cleanInput;
 
-      if (
-        userFull === targetFull ||
-        cleanInput === targetFull ||
-        cleanInput === targetWord
-      ) {
-        isCorrect = true;
+      // If user selected an article button, it MUST match target article!
+      if (targetArticle && selectedArticle && selectedArticle.toLowerCase() !== targetArticle) {
+        isCorrect = false;
+      } else {
+        const userFull = selectedArticle ? `${selectedArticle} ${cleanInput}` : cleanInput;
+        const firstWord = cleanInput.split(' ')[0];
+
+        if (targetArticle && ['der', 'die', 'das'].includes(firstWord)) {
+          if (firstWord !== targetArticle) {
+            isCorrect = false;
+          } else {
+            const restWord = cleanInput.split(' ').slice(1).join(' ');
+            isCorrect = (userFull === targetFull || cleanInput === targetFull || restWord === targetWord);
+          }
+        } else {
+          isCorrect = (
+            userFull === targetFull ||
+            cleanInput === targetFull ||
+            cleanInput === targetWord
+          );
+        }
       }
     }
+
+    canAdvanceRef.current = false;
 
     if (isCorrect) {
       setFeedback('correct');
@@ -100,9 +133,15 @@ export default function QuizView({
       setIncorrectList((prev) => [...prev, currentItem]);
       onIncorrectAnswer(currentItem);
     }
+
+    setTimeout(() => {
+      canAdvanceRef.current = true;
+    }, 300);
   };
 
   const handleNext = () => {
+    if (feedback !== null && !canAdvanceRef.current) return;
+
     if (currentIndex + 1 < vocabList.length) {
       setCurrentIndex((prev) => prev + 1);
     } else {
@@ -118,7 +157,12 @@ export default function QuizView({
   const handleKeyDown = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      checkAnswer();
+      e.stopPropagation();
+      if (feedback === null) {
+        handleCheckAnswer();
+      } else if (canAdvanceRef.current) {
+        handleNext();
+      }
     }
   };
 
@@ -264,7 +308,7 @@ export default function QuizView({
 
           <button
             type="button"
-            onClick={checkAnswer}
+            onClick={feedback !== null ? handleNext : handleCheckAnswer}
             className="flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md transition-all active:scale-98 cursor-pointer"
           >
             <span>{feedback !== null ? 'Next Word' : 'Check Answer'}</span>
