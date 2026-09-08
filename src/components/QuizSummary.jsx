@@ -3,7 +3,7 @@ import { Trophy, RotateCcw, XCircle, Volume2, ArrowRight } from 'lucide-react';
 import { speakGerman } from '../utils/speech';
 
 export default function QuizSummary({ summary, onRestart, onRetryMissed }) {
-  const { score, total, missed } = summary;
+  const { score, total, missed, level } = summary;
   const percentage = Math.round((score / total) * 100);
 
   const getMessage = () => {
@@ -20,6 +20,20 @@ export default function QuizSummary({ summary, onRestart, onRetryMissed }) {
       <div className="w-20 h-20 bg-gradient-to-tr from-amber-400 to-rose-500 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-md shadow-amber-500/20">
         <Trophy size={40} className="text-white animate-bounce" />
       </div>
+
+      {level && (
+        <div className="inline-flex items-center gap-1.5 mb-3">
+          <span className={`text-xs font-extrabold px-3 py-1 rounded-full border ${
+            level === 'A2'
+              ? 'bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800'
+              : level === 'A1'
+              ? 'bg-sky-100 text-sky-700 border-sky-300 dark:bg-sky-950 dark:text-sky-300 dark:border-sky-800'
+              : 'bg-violet-100 text-violet-700 border-violet-300 dark:bg-violet-950 dark:text-violet-300 dark:border-violet-800'
+          }`}>
+            CEFR Level: {level === 'ALL' ? 'All Levels (A1 + A2)' : level}
+          </span>
+        </div>
+      )}
 
       <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mb-2">
         {msg.title}
@@ -64,16 +78,24 @@ export default function QuizSummary({ summary, onRestart, onRetryMissed }) {
                 key={idx}
                 className="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs"
               >
-                <div>
+                <div className="flex items-center gap-2">
+                  <span className={`text-[10px] font-extrabold px-1.5 py-0.2 rounded border ${
+                    item.level === 'A2'
+                      ? 'bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300'
+                      : 'bg-sky-100 text-sky-700 border-sky-300 dark:bg-sky-950 dark:text-sky-300'
+                  }`}>
+                    {item.level || 'A1'}
+                  </span>
                   <span className="font-bold text-slate-900 dark:text-white">
                     {item.article ? `${item.article} ` : ''}{item.word}
                   </span>
-                  <span className="text-slate-500 dark:text-slate-400 ml-2">({item.english})</span>
+                  <span className="text-slate-500 dark:text-slate-400 ml-1">({item.english})</span>
                 </div>
 
                 <button
                   onClick={() => speakGerman(item.fullGerman || `${item.article} ${item.word}`)}
-                  className="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950 transition-colors"
+                  className="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950 transition-colors cursor-pointer"
+                  title="Listen"
                 >
                   <Volume2 size={14} />
                 </button>
@@ -98,8 +120,8 @@ export default function QuizSummary({ summary, onRestart, onRetryMissed }) {
           onClick={onRestart}
           className="flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition-colors cursor-pointer"
         >
-          <span>Start New Round</span>
-          <ArrowRight size={18} />
+          <RotateCcw size={18} />
+          <span>New Round</span>
         </button>
       </div>
     </div>

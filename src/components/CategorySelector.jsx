@@ -10,7 +10,8 @@ export default function CategorySelector({
   searchTerm,
   setSearchTerm,
   totalCount,
-  activeMode
+  activeMode,
+  selectedLevel
 }) {
   const scrollRef = useRef(null);
 
@@ -32,6 +33,28 @@ export default function CategorySelector({
     }
   };
 
+  const getLevelBadge = () => {
+    if (selectedLevel === 'A1') {
+      return (
+        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-800">
+          A1
+        </span>
+      );
+    }
+    if (selectedLevel === 'A2') {
+      return (
+        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+          A2
+        </span>
+      );
+    }
+    return (
+      <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 border border-violet-300 dark:border-violet-800">
+        ALL
+      </span>
+    );
+  };
+
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs mb-6 transition-colors">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -40,6 +63,7 @@ export default function CategorySelector({
           <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 mr-1 shrink-0">
             <Layers size={15} />
             <span className="hidden sm:inline">Category:</span>
+            {getLevelBadge()}
           </div>
 
           <button

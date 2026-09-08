@@ -73,9 +73,18 @@ export default function FlashcardView({ vocabList, onMarkWordStatus }) {
           {/* FRONT */}
           <div className="absolute inset-0 w-full h-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 flex flex-col justify-between backface-hidden">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                {currentItem.sheet}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md border ${
+                  currentItem.level === 'A2'
+                    ? 'bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800'
+                    : 'bg-sky-100 text-sky-700 border-sky-300 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-800'
+                }`}>
+                  {currentItem.level || 'A1'}
+                </span>
+                <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                  {currentItem.sheet}
+                </span>
+              </div>
               <button
                 onClick={handleSpeak}
                 className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition-colors"
@@ -105,9 +114,18 @@ export default function FlashcardView({ vocabList, onMarkWordStatus }) {
           {/* BACK */}
           <div className="absolute inset-0 w-full h-full bg-slate-900 text-white rounded-3xl p-8 flex flex-col justify-between rotate-y-180 backface-hidden border border-slate-800 shadow-xl">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-800 text-indigo-300">
-                {currentItem.section || 'Translation'}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md border ${
+                  currentItem.level === 'A2'
+                    ? 'bg-emerald-900/60 text-emerald-300 border-emerald-700'
+                    : 'bg-sky-900/60 text-sky-300 border-sky-700'
+                }`}>
+                  {currentItem.level || 'A1'}
+                </span>
+                <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-800 text-indigo-300">
+                  {currentItem.section || 'Translation'}
+                </span>
+              </div>
               <button
                 onClick={handleSpeak}
                 className="p-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition-colors"

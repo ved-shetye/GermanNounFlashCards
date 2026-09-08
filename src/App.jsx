@@ -28,6 +28,27 @@ export default function App() {
   // Master vocabulary dataset
   const vocabList = DEFAULT_VOCAB;
 
+  // CEFR Level State ('ALL' | 'A1' | 'A2')
+  const [selectedLevel, setSelectedLevel] = useState(() => {
+    const saved = localStorage.getItem('de_quiz_level');
+    return ['ALL', 'A1', 'A2'].includes(saved) ? saved : 'ALL';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('de_quiz_level', selectedLevel);
+  }, [selectedLevel]);
+
+  // Counts for each level
+  const { a1Count, a2Count } = useMemo(() => {
+    let a1 = 0;
+    let a2 = 0;
+    for (let i = 0; i < vocabList.length; i++) {
+      if (vocabList[i].level === 'A1') a1++;
+      else if (vocabList[i].level === 'A2') a2++;
+    }
+    return { a1Count: a1, a2Count: a2 };
+  }, [vocabList]);
+
   // Streak & Weak Words State
   const [streak, setStreak] = useState(() => Number(localStorage.getItem('de_quiz_streak') || 0));
   const [weakWords, setWeakWords] = useState(() => {
@@ -50,18 +71,31 @@ export default function App() {
   const [searchTerm, setSearchTerm] = useState('');
   const [quizSummary, setQuizSummary] = useState(null);
 
-  // Unique sheet names
+  // Available sheets for the active level
   const availableSheets = useMemo(() => {
-    return Array.from(new Set(vocabList.map(item => item.sheet)));
-  }, [vocabList]);
+    const pool = selectedLevel === 'ALL'
+      ? vocabList
+      : vocabList.filter(item => item.level === selectedLevel);
+    return Array.from(new Set(pool.map(item => item.sheet)));
+  }, [vocabList, selectedLevel]);
+
+  // When selectedLevel changes, reset selectedSheet if the current sheet isn't available
+  useEffect(() => {
+    if (selectedSheet !== 'ALL' && !availableSheets.includes(selectedSheet)) {
+      setSelectedSheet('ALL');
+    }
+  }, [selectedLevel, availableSheets, selectedSheet]);
 
   // Filtered vocabulary list
   const filteredVocab = useMemo(() => {
     if (activeMode === 'weakWords') {
-      return weakWords;
+      return selectedLevel === 'ALL'
+        ? weakWords
+        : weakWords.filter(item => item.level === selectedLevel);
     }
 
     return vocabList.filter(item => {
+      const matchLevel = selectedLevel === 'ALL' || item.level === selectedLevel;
       const matchSheet = selectedSheet === 'ALL' || item.sheet === selectedSheet;
       const cleanSearch = searchTerm.trim().toLowerCase();
       const matchSearch = !cleanSearch ||
@@ -69,9 +103,9 @@ export default function App() {
         item.english.toLowerCase().includes(cleanSearch) ||
         (item.fullGerman && item.fullGerman.toLowerCase().includes(cleanSearch));
 
-      return matchSheet && matchSearch;
+      return matchLevel && matchSheet && matchSearch;
     });
-  }, [vocabList, selectedSheet, searchTerm, activeMode, weakWords]);
+  }, [vocabList, selectedLevel, selectedSheet, searchTerm, activeMode, weakWords]);
 
   // Shuffle dataset for fresh quiz rounds (STABLE per round)
   const shuffledVocab = useMemo(() => {
@@ -81,7 +115,7 @@ export default function App() {
       [list[i], list[j]] = [list[j], list[i]];
     }
     return list;
-  }, [filteredVocab.length, selectedSheet, activeMode, quizDirection, quizSummary]);
+  }, [filteredVocab.length, selectedLevel, selectedSheet, activeMode, quizDirection, quizSummary]);
 
   const handleCorrectAnswer = (item) => {
     setStreak(prev => prev + 1);
@@ -119,6 +153,13 @@ export default function App() {
         darkMode={darkMode}
         setDarkMode={setDarkMode}
         weakWordsCount={weakWords.length}
+        selectedLevel={selectedLevel}
+        setSelectedLevel={(lvl) => {
+          setSelectedLevel(lvl);
+          setQuizSummary(null);
+        }}
+        a1Count={a1Count}
+        a2Count={a2Count}
       />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-4">
@@ -134,8 +175,13 @@ export default function App() {
             setDirection={setQuizDirection}
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
-            totalCount={vocabList.length}
+            totalCount={filteredVocab.length}
             activeMode={activeMode}
+            selectedLevel={selectedLevel}
+            setSelectedLevel={(lvl) => {
+              setSelectedLevel(lvl);
+              setQuizSummary(null);
+            }}
           />
         )}
 
@@ -153,7 +199,7 @@ export default function App() {
                 direction={quizDirection}
                 onCorrectAnswer={handleCorrectAnswer}
                 onIncorrectAnswer={handleIncorrectAnswer}
-                onCompleteQuiz={(summary) => setQuizSummary(summary)}
+                onCompleteQuiz={(summary) => setQuizSummary({ ...summary, level: selectedLevel })}
               />
             )}
 
@@ -162,7 +208,7 @@ export default function App() {
                 vocabList={shuffledVocab}
                 onCorrectAnswer={handleCorrectAnswer}
                 onIncorrectAnswer={handleIncorrectAnswer}
-                onCompleteQuiz={(summary) => setQuizSummary(summary)}
+                onCompleteQuiz={(summary) => setQuizSummary({ ...summary, level: selectedLevel })}
               />
             )}
 
@@ -171,7 +217,7 @@ export default function App() {
                 vocabList={shuffledVocab}
                 onCorrectAnswer={handleCorrectAnswer}
                 onIncorrectAnswer={handleIncorrectAnswer}
-                onCompleteQuiz={(summary) => setQuizSummary(summary)}
+                onCompleteQuiz={(summary) => setQuizSummary({ ...summary, level: selectedLevel })}
               />
             )}
 
@@ -186,20 +232,20 @@ export default function App() {
               <div className="space-y-4">
                 <div className="bg-amber-50 dark:bg-amber-950/40 p-4 rounded-2xl border border-amber-200 dark:border-amber-900 mb-4">
                   <h3 className="font-bold text-amber-900 dark:text-amber-200 text-sm">
-                    Weak Words Focus Mode ({weakWords.length} items)
+                    Weak Words Focus Mode ({filteredVocab.length} items)
                   </h3>
                   <p className="text-xs text-amber-700 dark:text-amber-300">
                     Reviewing words you missed or marked hard during previous rounds.
                   </p>
                 </div>
 
-                {weakWords.length > 0 ? (
+                {filteredVocab.length > 0 ? (
                   <QuizView
-                    vocabList={weakWords}
+                    vocabList={filteredVocab}
                     direction={quizDirection}
                     onCorrectAnswer={handleCorrectAnswer}
                     onIncorrectAnswer={handleIncorrectAnswer}
-                    onCompleteQuiz={(summary) => setQuizSummary(summary)}
+                    onCompleteQuiz={(summary) => setQuizSummary({ ...summary, level: selectedLevel })}
                   />
                 ) : (
                   <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">

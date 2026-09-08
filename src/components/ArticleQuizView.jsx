@@ -109,9 +109,18 @@ export default function ArticleQuizView({
       {/* Main Card */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-md transition-all">
         <div className="flex items-center justify-between mb-4">
-          <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900">
-            {currentItem.sheet} • {currentItem.section || 'Der / Die / Das'}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md border ${
+              currentItem.level === 'A2'
+                ? 'bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800'
+                : 'bg-sky-100 text-sky-700 border-sky-300 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-800'
+            }`}>
+              {currentItem.level || 'A1'}
+            </span>
+            <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900">
+              {currentItem.sheet} • {currentItem.section || 'Der / Die / Das'}
+            </span>
+          </div>
           <button
             onClick={handleSpeak}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-950 text-xs font-bold transition-colors"
