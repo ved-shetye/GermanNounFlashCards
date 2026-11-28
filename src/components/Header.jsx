@@ -1,13 +1,12 @@
 import React from 'react';
-import { BookOpen, Flame, Sun, Moon, Sparkles, Volume2, Layers, Award, Table2 } from 'lucide-react';
+import { BookOpen, Flame, Sun, Moon, Sparkles, Award, Table2, MessageSquareQuote } from 'lucide-react';
 
 export default function Header({
-  activeMode,
-  setActiveMode,
+  activeSection,
+  setActiveSection,
   streak,
   darkMode,
   setDarkMode,
-  weakWordsCount,
   selectedLevel,
   setSelectedLevel,
   a1Count,
@@ -40,7 +39,7 @@ export default function Header({
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                  German Nouns, Verbs, Articles & Flashcards
+                  German Nouns, Verbs, Phrases & Flashcards
                 </p>
               </div>
             </div>
@@ -61,10 +60,10 @@ export default function Header({
             </div>
           </div>
 
-          {/* Level Switcher & Mode Tabs Container */}
+          {/* Level Switcher & Top-Level Section Tabs Container */}
           <div className="flex flex-wrap items-center gap-2.5 justify-between lg:justify-end">
-            {/* CEFR Level Selector (for Noun / Vocab Modes) */}
-            {activeMode !== 'verbs' && (
+            {/* CEFR Level Selector (for Nouns Section) */}
+            {activeSection === 'nouns' && (
               <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl border border-slate-200/60 dark:border-slate-700/60">
               <div className="flex items-center gap-1 px-2 text-[11px] font-bold text-slate-500 dark:text-slate-400">
                 <Award size={13} className="text-indigo-500" />
@@ -127,60 +126,26 @@ export default function Header({
               </div>
             )}
 
-            {/* Mode Navigation Tabs */}
+            {/* Main Section Tabs: Nouns | Verbs | Phrases */}
             <div className="flex items-center overflow-x-auto pb-1 sm:pb-0 scrollbar-none gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl border border-slate-200/60 dark:border-slate-700/60">
               <button
-                onClick={() => setActiveMode('wordQuiz')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-                  activeMode === 'wordQuiz'
+                type="button"
+                onClick={() => setActiveSection('nouns')}
+                className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  activeSection === 'nouns'
                     ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <BookOpen size={14} />
-                <span>Word Quiz</span>
+                <span>Nouns</span>
               </button>
 
               <button
-                onClick={() => setActiveMode('articleQuiz')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-                  activeMode === 'articleQuiz'
-                    ? 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Sparkles size={14} />
-                <span>Der / Die / Das</span>
-              </button>
-
-              <button
-                onClick={() => setActiveMode('audioQuiz')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-                  activeMode === 'audioQuiz'
-                    ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Volume2 size={14} />
-                <span>Audio Cards</span>
-              </button>
-
-              <button
-                onClick={() => setActiveMode('flashcards')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-                  activeMode === 'flashcards'
-                    ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Layers size={14} />
-                <span>Flashcards</span>
-              </button>
-
-              <button
-                onClick={() => setActiveMode('verbs')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-                  activeMode === 'verbs'
+                type="button"
+                onClick={() => setActiveSection('verbs')}
+                className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  activeSection === 'verbs'
                     ? 'bg-white dark:bg-slate-900 text-violet-600 dark:text-violet-400 shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
@@ -190,15 +155,16 @@ export default function Header({
               </button>
 
               <button
-                onClick={() => setActiveMode('weakWords')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-                  activeMode === 'weakWords'
-                    ? 'bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-xs'
+                type="button"
+                onClick={() => setActiveSection('phrases')}
+                className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  activeSection === 'phrases'
+                    ? 'bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                <Flame size={14} />
-                <span>Review ({weakWordsCount})</span>
+                <MessageSquareQuote size={14} />
+                <span>Phrases</span>
               </button>
             </div>
 

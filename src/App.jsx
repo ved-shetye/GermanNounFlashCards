@@ -1,12 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Header from './components/Header';
-import CategorySelector from './components/CategorySelector';
-import QuizView from './components/QuizView';
-import ArticleQuizView from './components/ArticleQuizView';
-import AudioQuizView from './components/AudioQuizView';
-import FlashcardView from './components/FlashcardView';
+import NounsHub from './components/NounsHub';
 import VerbsHub from './components/VerbsHub';
-import QuizSummary from './components/QuizSummary';
+import PhrasesView from './components/PhrasesView';
 import { DEFAULT_VOCAB } from './data/defaultVocab';
 
 export default function App() {
@@ -65,8 +61,9 @@ export default function App() {
     localStorage.setItem('de_quiz_weak_words', JSON.stringify(weakWords));
   }, [weakWords]);
 
-  // Quiz Setup State ('wordQuiz' | 'articleQuiz' | 'audioQuiz' | 'flashcards' | 'weakWords')
-  const [activeMode, setActiveMode] = useState('wordQuiz');
+  // Top-level Section ('nouns' | 'verbs' | 'phrases') & Noun Sub-mode
+  const [activeSection, setActiveSection] = useState('nouns');
+  const [nounMode, setNounMode] = useState('wordQuiz');
   const [selectedSheet, setSelectedSheet] = useState('ALL');
   const [quizDirection, setQuizDirection] = useState('de-en');
   const [searchTerm, setSearchTerm] = useState('');
@@ -89,7 +86,7 @@ export default function App() {
 
   // Filtered vocabulary list
   const filteredVocab = useMemo(() => {
-    if (activeMode === 'weakWords') {
+    if (nounMode === 'weakWords') {
       return selectedLevel === 'ALL'
         ? weakWords
         : weakWords.filter(item => item.level === selectedLevel);
@@ -106,7 +103,7 @@ export default function App() {
 
       return matchLevel && matchSheet && matchSearch;
     });
-  }, [vocabList, selectedLevel, selectedSheet, searchTerm, activeMode, weakWords]);
+  }, [vocabList, selectedLevel, selectedSheet, searchTerm, nounMode, weakWords]);
 
   // Shuffle dataset for fresh quiz rounds (STABLE per round)
   const shuffledVocab = useMemo(() => {
@@ -116,7 +113,7 @@ export default function App() {
       [list[i], list[j]] = [list[j], list[i]];
     }
     return list;
-  }, [filteredVocab.length, selectedLevel, selectedSheet, activeMode, quizDirection, quizSummary]);
+  }, [filteredVocab.length, selectedLevel, selectedSheet, nounMode, quizDirection, quizSummary]);
 
   const handleCorrectAnswer = (item) => {
     setStreak(prev => prev + 1);
@@ -131,11 +128,11 @@ export default function App() {
     });
   };
 
-  const handleVerbCorrect = () => {
+  const handleNonNounCorrect = () => {
     setStreak(prev => prev + 1);
   };
 
-  const handleVerbIncorrect = () => {
+  const handleNonNounIncorrect = () => {
     setStreak(0);
   };
 
@@ -153,15 +150,14 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
       <Header
-        activeMode={activeMode}
-        setActiveMode={(mode) => {
-          setActiveMode(mode);
+        activeSection={activeSection}
+        setActiveSection={(section) => {
+          setActiveSection(section);
           setQuizSummary(null);
         }}
         streak={streak}
         darkMode={darkMode}
         setDarkMode={setDarkMode}
-        weakWordsCount={weakWords.length}
         selectedLevel={selectedLevel}
         setSelectedLevel={(lvl) => {
           setSelectedLevel(lvl);
@@ -172,115 +168,47 @@ export default function App() {
       />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-4">
-        {activeMode !== 'weakWords' && activeMode !== 'verbs' && !quizSummary && (
-          <CategorySelector
-            sheets={availableSheets}
+        {activeSection === 'nouns' && (
+          <NounsHub
+            nounMode={nounMode}
+            setNounMode={setNounMode}
+            weakWordsCount={weakWords.length}
+            availableSheets={availableSheets}
             selectedSheet={selectedSheet}
-            setSelectedSheet={(sheet) => {
-              setSelectedSheet(sheet);
-              setQuizSummary(null);
-            }}
-            direction={quizDirection}
-            setDirection={setQuizDirection}
+            setSelectedSheet={setSelectedSheet}
+            quizDirection={quizDirection}
+            setQuizDirection={setQuizDirection}
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
-            totalCount={filteredVocab.length}
-            activeMode={activeMode}
+            filteredVocab={filteredVocab}
+            shuffledVocab={shuffledVocab}
             selectedLevel={selectedLevel}
-            setSelectedLevel={(lvl) => {
-              setSelectedLevel(lvl);
-              setQuizSummary(null);
-            }}
+            setSelectedLevel={setSelectedLevel}
+            quizSummary={quizSummary}
+            setQuizSummary={setQuizSummary}
+            onCorrectAnswer={handleCorrectAnswer}
+            onIncorrectAnswer={handleIncorrectAnswer}
+            onMarkWordStatus={handleMarkWordStatus}
           />
         )}
 
-        {quizSummary ? (
-          <QuizSummary
-            summary={quizSummary}
-            onRestart={() => setQuizSummary(null)}
-            onRetryMissed={() => setQuizSummary(null)}
+        {activeSection === 'verbs' && (
+          <VerbsHub
+            onCorrectAnswer={handleNonNounCorrect}
+            onIncorrectAnswer={handleNonNounIncorrect}
           />
-        ) : (
-          <>
-            {activeMode === 'wordQuiz' && (
-              <QuizView
-                vocabList={shuffledVocab}
-                direction={quizDirection}
-                onCorrectAnswer={handleCorrectAnswer}
-                onIncorrectAnswer={handleIncorrectAnswer}
-                onCompleteQuiz={(summary) => setQuizSummary({ ...summary, level: selectedLevel })}
-              />
-            )}
+        )}
 
-            {activeMode === 'articleQuiz' && (
-              <ArticleQuizView
-                vocabList={shuffledVocab}
-                onCorrectAnswer={handleCorrectAnswer}
-                onIncorrectAnswer={handleIncorrectAnswer}
-                onCompleteQuiz={(summary) => setQuizSummary({ ...summary, level: selectedLevel })}
-              />
-            )}
-
-            {activeMode === 'audioQuiz' && (
-              <AudioQuizView
-                vocabList={shuffledVocab}
-                onCorrectAnswer={handleCorrectAnswer}
-                onIncorrectAnswer={handleIncorrectAnswer}
-                onCompleteQuiz={(summary) => setQuizSummary({ ...summary, level: selectedLevel })}
-              />
-            )}
-
-            {activeMode === 'flashcards' && (
-              <FlashcardView
-                vocabList={shuffledVocab}
-                onMarkWordStatus={handleMarkWordStatus}
-              />
-            )}
-
-            {activeMode === 'verbs' && (
-              <VerbsHub
-                onCorrectAnswer={handleVerbCorrect}
-                onIncorrectAnswer={handleVerbIncorrect}
-              />
-            )}
-
-            {activeMode === 'weakWords' && (
-              <div className="space-y-4">
-                <div className="bg-amber-50 dark:bg-amber-950/40 p-4 rounded-2xl border border-amber-200 dark:border-amber-900 mb-4">
-                  <h3 className="font-bold text-amber-900 dark:text-amber-200 text-sm">
-                    Weak Words Focus Mode ({filteredVocab.length} items)
-                  </h3>
-                  <p className="text-xs text-amber-700 dark:text-amber-300">
-                    Reviewing words you missed or marked hard during previous rounds.
-                  </p>
-                </div>
-
-                {filteredVocab.length > 0 ? (
-                  <QuizView
-                    vocabList={filteredVocab}
-                    direction={quizDirection}
-                    onCorrectAnswer={handleCorrectAnswer}
-                    onIncorrectAnswer={handleIncorrectAnswer}
-                    onCompleteQuiz={(summary) => setQuizSummary({ ...summary, level: selectedLevel })}
-                  />
-                ) : (
-                  <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
-                    <p className="text-emerald-600 dark:text-emerald-400 font-bold text-base">
-                      No weak words! 🎉
-                    </p>
-                    <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">
-                      Great job! All words answered correctly.
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
-          </>
+        {activeSection === 'phrases' && (
+          <PhrasesView
+            onCorrectAnswer={handleNonNounCorrect}
+            onIncorrectAnswer={handleNonNounIncorrect}
+          />
         )}
       </main>
 
       <footer className="py-4 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400 dark:text-slate-500">
-        <p>Deutsch Meister • German Nouns, Verbs, Conjugation & Flashcards Practice Engine</p>
+        <p>Deutsch Meister • German Nouns, Verbs, Phrases & Flashcards Practice Engine</p>
       </footer>
     </div>
   );
