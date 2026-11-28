@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Flame, Sun, Moon, Sparkles, Volume2, Layers, Award } from 'lucide-react';
+import { BookOpen, Flame, Sun, Moon, Sparkles, Volume2, Layers, Award, Table2 } from 'lucide-react';
 
 export default function Header({
   activeMode,
@@ -40,7 +40,7 @@ export default function Header({
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                  German Nouns, Articles, Audio & Flashcards
+                  German Nouns, Verbs, Articles & Flashcards
                 </p>
               </div>
             </div>
@@ -63,8 +63,9 @@ export default function Header({
 
           {/* Level Switcher & Mode Tabs Container */}
           <div className="flex flex-wrap items-center gap-2.5 justify-between lg:justify-end">
-            {/* CEFR Level Selector */}
-            <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl border border-slate-200/60 dark:border-slate-700/60">
+            {/* CEFR Level Selector (for Noun / Vocab Modes) */}
+            {activeMode !== 'verbs' && (
+              <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl border border-slate-200/60 dark:border-slate-700/60">
               <div className="flex items-center gap-1 px-2 text-[11px] font-bold text-slate-500 dark:text-slate-400">
                 <Award size={13} className="text-indigo-500" />
                 <span className="hidden sm:inline">Level:</span>
@@ -123,7 +124,8 @@ export default function Header({
                   {a2Count}
                 </span>
               </button>
-            </div>
+              </div>
+            )}
 
             {/* Mode Navigation Tabs */}
             <div className="flex items-center overflow-x-auto pb-1 sm:pb-0 scrollbar-none gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl border border-slate-200/60 dark:border-slate-700/60">
@@ -173,6 +175,18 @@ export default function Header({
               >
                 <Layers size={14} />
                 <span>Flashcards</span>
+              </button>
+
+              <button
+                onClick={() => setActiveMode('verbs')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  activeMode === 'verbs'
+                    ? 'bg-white dark:bg-slate-900 text-violet-600 dark:text-violet-400 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Table2 size={14} />
+                <span>Verbs</span>
               </button>
 
               <button

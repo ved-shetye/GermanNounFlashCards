@@ -5,6 +5,7 @@ import QuizView from './components/QuizView';
 import ArticleQuizView from './components/ArticleQuizView';
 import AudioQuizView from './components/AudioQuizView';
 import FlashcardView from './components/FlashcardView';
+import VerbsHub from './components/VerbsHub';
 import QuizSummary from './components/QuizSummary';
 import { DEFAULT_VOCAB } from './data/defaultVocab';
 
@@ -130,6 +131,14 @@ export default function App() {
     });
   };
 
+  const handleVerbCorrect = () => {
+    setStreak(prev => prev + 1);
+  };
+
+  const handleVerbIncorrect = () => {
+    setStreak(0);
+  };
+
   const handleMarkWordStatus = (wordId, status) => {
     if (status === 'again' || status === 'hard') {
       const word = vocabList.find(w => w.id === wordId);
@@ -163,7 +172,7 @@ export default function App() {
       />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-4">
-        {activeMode !== 'weakWords' && !quizSummary && (
+        {activeMode !== 'weakWords' && activeMode !== 'verbs' && !quizSummary && (
           <CategorySelector
             sheets={availableSheets}
             selectedSheet={selectedSheet}
@@ -228,6 +237,13 @@ export default function App() {
               />
             )}
 
+            {activeMode === 'verbs' && (
+              <VerbsHub
+                onCorrectAnswer={handleVerbCorrect}
+                onIncorrectAnswer={handleVerbIncorrect}
+              />
+            )}
+
             {activeMode === 'weakWords' && (
               <div className="space-y-4">
                 <div className="bg-amber-50 dark:bg-amber-950/40 p-4 rounded-2xl border border-amber-200 dark:border-amber-900 mb-4">
@@ -264,7 +280,7 @@ export default function App() {
       </main>
 
       <footer className="py-4 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400 dark:text-slate-500">
-        <p>Deutsch Meister • German Nouns, Articles, Audio & Flashcards Practice Engine</p>
+        <p>Deutsch Meister • German Nouns, Verbs, Conjugation & Flashcards Practice Engine</p>
       </footer>
     </div>
   );
