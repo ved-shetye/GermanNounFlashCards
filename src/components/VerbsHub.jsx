@@ -102,9 +102,9 @@ export default function VerbsHub({ onCorrectAnswer, onIncorrectAnswer }) {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 min-w-0">
       {/* Verbs Sub-Navigation & Type Switcher */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs space-y-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xs space-y-4 min-w-0">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Sub-tab switcher */}
           <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl border border-slate-200/70 dark:border-slate-700/70 w-fit">

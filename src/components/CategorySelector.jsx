@@ -56,10 +56,10 @@ export default function CategorySelector({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs mb-6 transition-colors">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xs mb-5 sm:mb-6 transition-colors min-w-0">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 min-w-0">
         {/* Left: Category / Sheet Selection */}
-        <div className="flex items-center gap-1 flex-1 min-w-0 max-w-full">
+        <div className="flex items-center gap-1 flex-1 min-w-0 w-full">
           <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 mr-1 shrink-0">
             <Layers size={15} />
             <span className="hidden sm:inline">Category:</span>
@@ -117,12 +117,12 @@ export default function CategorySelector({
         </div>
 
         {/* Right: Direction & Search */}
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0 w-full lg:w-auto">
           {activeMode === 'wordQuiz' && (
-            <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700">
+            <div className="flex items-center justify-between sm:justify-start bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-[11px] sm:text-xs font-medium border border-slate-200 dark:border-slate-700 w-full sm:w-auto">
               <button
                 onClick={() => setDirection('de-en')}
-                className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                className={`flex-1 sm:flex-initial px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer whitespace-nowrap ${
                   direction === 'de-en'
                     ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-2xs'
                     : 'text-slate-600 dark:text-slate-400'
@@ -130,10 +130,10 @@ export default function CategorySelector({
               >
                 🇩🇪 DE ➔ 🇬🇧 EN
               </button>
-              <ArrowRightLeft size={12} className="mx-1 text-slate-400" />
+              <ArrowRightLeft size={12} className="mx-1 text-slate-400 shrink-0" />
               <button
                 onClick={() => setDirection('en-de')}
-                className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                className={`flex-1 sm:flex-initial px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer whitespace-nowrap ${
                   direction === 'en-de'
                     ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-2xs'
                     : 'text-slate-600 dark:text-slate-400'
@@ -145,7 +145,7 @@ export default function CategorySelector({
           )}
 
           {/* Search Box */}
-          <div className="relative flex-1 sm:flex-initial sm:w-48">
+          <div className="relative w-full sm:w-48">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"

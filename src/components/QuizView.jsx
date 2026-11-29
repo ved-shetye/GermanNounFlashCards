@@ -197,24 +197,24 @@ export default function QuizView({
       </div>
 
       {/* Main Quiz Card */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-md transition-all">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-2">
-            <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md border ${
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-8 shadow-md transition-all">
+        <div className="flex items-center justify-between gap-2 mb-6">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md border shrink-0 ${
               currentItem.level === 'A2'
                 ? 'bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800'
                 : 'bg-sky-100 text-sky-700 border-sky-300 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-800'
             }`}>
               {currentItem.level || 'A1'}
             </span>
-            <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-              {currentItem.sheet} • {currentItem.section || 'Vocab'}
+            <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 truncate">
+              {currentItem.sheet}
             </span>
           </div>
 
           <button
             onClick={handleSpeak}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-400 text-xs font-bold transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-400 text-xs font-bold transition-colors cursor-pointer shrink-0"
             title="Listen to German Audio"
           >
             <Volume2 size={16} />

@@ -93,12 +93,12 @@ export default function VerbConjugationView({ verbs, onPracticeVerb, onDrillVerb
   };
 
   return (
-    <div className="space-y-6 animate-fadeIn">
+    <div className="space-y-6 animate-fadeIn min-w-0">
       {/* Full 3-Tense Conjugation Card for Selected Verb */}
       {selectedVerb && (
         <div
           ref={inspectorRef}
-          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-md"
+          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-md min-w-0"
         >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
             <div className="space-y-1.5">

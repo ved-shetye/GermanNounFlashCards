@@ -4,7 +4,7 @@ export default function GermanKeyboard({ onInsertChar }) {
   const chars = ['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'];
 
   return (
-    <div className="flex items-center justify-center gap-1.5 my-3">
+    <div className="flex flex-wrap items-center justify-center gap-1.5 my-2">
       <span className="text-xs font-semibold text-slate-400 select-none mr-1">
         German keys:
       </span>

@@ -42,7 +42,7 @@ export default function NounsHub({
     <div className="space-y-5">
       {/* Nouns Sub-Navigation Bar */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2 shadow-xs">
-        <div className="flex items-center overflow-x-auto scrollbar-none gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => {

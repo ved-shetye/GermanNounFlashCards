@@ -3,6 +3,7 @@ import Header from './components/Header';
 import NounsHub from './components/NounsHub';
 import VerbsHub from './components/VerbsHub';
 import PhrasesView from './components/PhrasesView';
+import TranslationView from './components/TranslationView';
 import { DEFAULT_VOCAB } from './data/defaultVocab';
 
 export default function App() {
@@ -148,7 +149,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
+    <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
       <Header
         activeSection={activeSection}
         setActiveSection={(section) => {
@@ -167,7 +168,7 @@ export default function App() {
         a2Count={a2Count}
       />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-4">
+      <main className="flex-1 max-w-6xl w-full min-w-0 mx-auto px-3 sm:px-6 py-4">
         {activeSection === 'nouns' && (
           <NounsHub
             nounMode={nounMode}
@@ -201,6 +202,13 @@ export default function App() {
 
         {activeSection === 'phrases' && (
           <PhrasesView
+            onCorrectAnswer={handleNonNounCorrect}
+            onIncorrectAnswer={handleNonNounIncorrect}
+          />
+        )}
+
+        {activeSection === 'translate' && (
+          <TranslationView
             onCorrectAnswer={handleNonNounCorrect}
             onIncorrectAnswer={handleNonNounIncorrect}
           />
