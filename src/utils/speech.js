@@ -3,22 +3,50 @@
  * Uses Web Speech API to pronounce German text and verify spoken German.
  */
 
-export function speakGerman(text, rate = 0.9) {
+function pickBestVoice(voices, langPrefix = 'de') {
+  const candidates = voices.filter((v) => v.lang?.toLowerCase().startsWith(langPrefix.toLowerCase()));
+  if (candidates.length === 0) return null;
+
+  const preferredKeywords = ['natural', 'online', 'google', 'katja', 'conrad', 'anna', 'helena', 'markus'];
+  for (const kw of preferredKeywords) {
+    const hit = candidates.find((v) => v.name?.toLowerCase().includes(kw));
+    if (hit) return hit;
+  }
+
+  return candidates.find((v) => v.lang.toLowerCase() === 'de-de') || candidates[0];
+}
+
+export function speakGerman(text, rate = 0.92) {
   if (!('speechSynthesis' in window) || !text) return;
 
   window.speechSynthesis.cancel();
 
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'de-DE';
-  utterance.rate = rate;
+  const speakNow = () => {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'de-DE';
+    utterance.rate = rate;
+    utterance.pitch = 1.0;
 
-  const voices = window.speechSynthesis.getVoices();
-  const germanVoice = voices.find((v) => v.lang.startsWith('de'));
-  if (germanVoice) {
-    utterance.voice = germanVoice;
+    const voices = window.speechSynthesis.getVoices();
+    const bestVoice = pickBestVoice(voices, 'de');
+    if (bestVoice) {
+      utterance.voice = bestVoice;
+    }
+
+    window.speechSynthesis.speak(utterance);
+  };
+
+  if (window.speechSynthesis.getVoices().length > 0) {
+    speakNow();
+  } else {
+    const handleVoices = () => {
+      window.speechSynthesis.removeEventListener('voiceschanged', handleVoices);
+      speakNow();
+    };
+    window.speechSynthesis.addEventListener('voiceschanged', handleVoices);
+    // Fallback if browser never fires voiceschanged
+    setTimeout(speakNow, 80);
   }
-
-  window.speechSynthesis.speak(utterance);
 }
 
 export function isSpeechRecognitionSupported() {

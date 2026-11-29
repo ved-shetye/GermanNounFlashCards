@@ -69,82 +69,101 @@ class SoundEffectsManager {
   }
 
   /**
-   * Mechanical Solari split-flap board shuffling clicks (similar to terminal-lingo flip board).
+   * Generates a tiny noise click buffer for authentic mechanical Solari flap snaps.
+   */
+  _triggerFlapSnap(atTime, volume = 0.14, centerFreq = 1800) {
+    if (!this.ctx) return;
+    const sampleRate = this.ctx.sampleRate;
+    const length = Math.floor(sampleRate * 0.018);
+    const buffer = this.ctx.createBuffer(1, length, sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      // Sharp exponential decay noise burst (like plastic flap hitting metal stop)
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.22));
+    }
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(centerFreq, atTime);
+    filter.Q.setValueAtTime(1.6, atTime);
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(volume, atTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, atTime + 0.02);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    noise.start(atTime);
+    noise.stop(atTime + 0.022);
+  }
+
+  /**
+   * Mechanical Solari split-flap board shuffling clatter (~1.2s, matching slower scramble).
    */
   playFlipBoardSound() {
     if (!this.enabled) return;
     try {
       this.initContext();
       if (!this.ctx) return;
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => { });
+      }
 
       const now = this.ctx.currentTime;
-      const tickOffsets = [0, 0.032, 0.065, 0.1, 0.136, 0.175, 0.216, 0.26, 0.308, 0.36, 0.418, 0.48];
+      const totalTicks = 22;
+      let offset = 0;
 
-      tickOffsets.forEach((offset, idx) => {
+      for (let i = 0; i < totalTicks; i++) {
+        // Starts brisk, gently decelerates as flaps lock in
+        const step = 0.042 + (i / totalTicks) * 0.028;
         const t = now + offset;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc.type = 'triangle';
-        // Crisp mechanical flap click with subtle pitch variation
-        const baseFreq = 920 + (idx % 3) * 140 - idx * 20;
-        osc.frequency.setValueAtTime(baseFreq, t);
-        osc.frequency.exponentialRampToValueAtTime(220, t + 0.018);
-
-        gain.gain.setValueAtTime(0.08, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.022);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-
-        osc.start(t);
-        osc.stop(t + 0.024);
-      });
+        const freq = 1550 + ((i * 197) % 650);
+        const vol = 0.14 - (i / totalTicks) * 0.04;
+        this._triggerFlapSnap(t, vol, freq);
+        offset += step;
+      }
     } catch (e) {
       console.warn('Audio play failed', e);
     }
   }
 
   /**
-   * Crisp mechanical reveal ticks + soft confirmation tone when translation appears.
+   * Mechanical flap ticks + soft settle tone when translation reveals (~0.7s).
    */
   playRevealTranslationSound() {
     if (!this.enabled) return;
     try {
       this.initContext();
       if (!this.ctx) return;
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => { });
+      }
 
       const now = this.ctx.currentTime;
-      // 3 quick flap ticks
-      [0, 0.04, 0.085].forEach((offset, idx) => {
+      const totalTicks = 10;
+      let offset = 0;
+
+      for (let i = 0; i < totalTicks; i++) {
         const t = now + offset;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
+        this._triggerFlapSnap(t, 0.11, 1700 + (i % 3) * 220);
+        offset += 0.055;
+      }
 
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(780 + idx * 110, t);
-        osc.frequency.exponentialRampToValueAtTime(260, t + 0.02);
-
-        gain.gain.setValueAtTime(0.07, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.024);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-
-        osc.start(t);
-        osc.stop(t + 0.026);
-      });
-
-      // Soft harmonic settle chime
-      const chimeTime = now + 0.12;
+      // Soft settle chime right as translation finishes locking in
+      const chimeTime = now + offset + 0.02;
       const chimeOsc = this.ctx.createOscillator();
       const chimeGain = this.ctx.createGain();
 
       chimeOsc.type = 'sine';
-      chimeOsc.frequency.setValueAtTime(587.33, chimeTime); // D5
-      chimeOsc.frequency.exponentialRampToValueAtTime(880, chimeTime + 0.11); // A5
+      chimeOsc.frequency.setValueAtTime(587.33, chimeTime);
+      chimeOsc.frequency.exponentialRampToValueAtTime(880, chimeTime + 0.1);
 
-      chimeGain.gain.setValueAtTime(0.08, chimeTime);
+      chimeGain.gain.setValueAtTime(0.07, chimeTime);
       chimeGain.gain.exponentialRampToValueAtTime(0.001, chimeTime + 0.22);
 
       chimeOsc.connect(chimeGain);

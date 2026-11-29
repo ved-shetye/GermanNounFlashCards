@@ -36,9 +36,9 @@ function shuffleArray(list) {
 
 /**
  * Split-flap / Solari board text scramble animation.
- * Scrambles characters rapidly and resolves left-to-right into target text.
+ * Scrambles all characters first and then resolves steadily left-to-right.
  */
-function SplitFlapText({ text, triggerKey, durationMs = 500, className = '' }) {
+function SplitFlapText({ text, triggerKey, durationMs = 1200, className = '' }) {
   const [display, setDisplay] = useState(text);
 
   useEffect(() => {
@@ -47,13 +47,16 @@ function SplitFlapText({ text, triggerKey, durationMs = 500, className = '' }) {
       return;
     }
 
-    const totalFrames = Math.max(8, Math.round(durationMs / 36));
+    const frameMs = 45;
+    const totalFrames = Math.max(12, Math.round(durationMs / frameMs));
     let frame = 0;
 
     const timer = setInterval(() => {
       frame += 1;
       const progress = frame / totalFrames;
-      const lockedCount = Math.floor(progress * text.length);
+      // Hold full scramble briefly (~25%), then resolve smoothly left-to-right
+      const settleProgress = Math.max(0, (progress - 0.22) / 0.78);
+      const lockedCount = Math.floor(settleProgress * text.length);
 
       let nextStr = '';
       for (let i = 0; i < text.length; i++) {
@@ -70,7 +73,7 @@ function SplitFlapText({ text, triggerKey, durationMs = 500, className = '' }) {
         clearInterval(timer);
         setDisplay(text);
       }
-    }, 36);
+    }, frameMs);
 
     return () => clearInterval(timer);
   }, [text, triggerKey, durationMs]);
@@ -185,7 +188,7 @@ export default function TranslationView({ onCorrectAnswer, onIncorrectAnswer }) 
     if (shuffleTimerRef.current) clearTimeout(shuffleTimerRef.current);
     shuffleTimerRef.current = setTimeout(() => {
       setIsShuffling(false);
-    }, 520);
+    }, 1250);
   };
 
   const handleRevealTranslation = (item) => {
@@ -201,7 +204,9 @@ export default function TranslationView({ onCorrectAnswer, onIncorrectAnswer }) 
     }));
 
     if (autoSpeak) {
-      speakGerman(item.de);
+      setTimeout(() => {
+        speakGerman(item.de);
+      }, 650);
     }
   };
 
@@ -500,7 +505,7 @@ export default function TranslationView({ onCorrectAnswer, onIncorrectAnswer }) 
                     <SplitFlapText
                       text={sourceText}
                       triggerKey={`${item.id}_${boardTick}_${direction}`}
-                      durationMs={480}
+                      durationMs={1200}
                     />
                   </p>
                 </div>
@@ -598,7 +603,7 @@ export default function TranslationView({ onCorrectAnswer, onIncorrectAnswer }) 
                       <SplitFlapText
                         text={targetText}
                         triggerKey={revealKey}
-                        durationMs={340}
+                        durationMs={700}
                       />
                     </p>
                   </div>
