@@ -102,14 +102,6 @@ export default function TranslationView({ onCorrectAnswer, onIncorrectAnswer }) 
   const inputRefs = useRef({});
   const shuffleTimerRef = useRef(null);
 
-  const levelCounts = useMemo(() => {
-    const counts = { ALL: TRANSLATION_SENTENCES.length, A1: 0, A2: 0, B1: 0 };
-    for (const s of TRANSLATION_SENTENCES) {
-      if (counts[s.level] !== undefined) counts[s.level] += 1;
-    }
-    return counts;
-  }, []);
-
   const filteredPool = useMemo(() => {
     return TRANSLATION_SENTENCES.filter((s) => {
       if (selectedLevel !== 'ALL' && s.level !== selectedLevel) return false;
@@ -296,27 +288,20 @@ export default function TranslationView({ onCorrectAnswer, onIncorrectAnswer }) 
             </button>
           </div>
 
-          {/* Level Selector: ALL / A1 / A2 / B1 */}
+          {/* Level Selector: ALL / A1 / A2 / B1 (no counts shown per level) */}
           <div className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
             {TRANSLATION_LEVELS.map((lvl) => (
               <button
                 key={lvl}
                 type="button"
                 onClick={() => setSelectedLevel(lvl)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   selectedLevel === lvl
                     ? 'bg-indigo-600 text-white shadow-2xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                <span>{lvl}</span>
-                <span className={`text-[10px] px-1.5 rounded-full ${
-                  selectedLevel === lvl
-                    ? 'bg-indigo-700 text-indigo-100'
-                    : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-                }`}>
-                  {levelCounts[lvl]}
-                </span>
+                {lvl === 'ALL' ? 'All Levels' : lvl}
               </button>
             ))}
           </div>
@@ -330,7 +315,7 @@ export default function TranslationView({ onCorrectAnswer, onIncorrectAnswer }) 
               aria-label="Filter by topic"
               className="w-full sm:w-auto px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40 cursor-pointer"
             >
-              <option value="ALL">All Topics ({TRANSLATION_SENTENCES.length})</option>
+              <option value="ALL">All Topics</option>
               {TRANSLATION_TOPICS.map((t) => (
                 <option key={t} value={t}>
                   Topic: {t.charAt(0).toUpperCase() + t.slice(1)}
@@ -455,7 +440,7 @@ export default function TranslationView({ onCorrectAnswer, onIncorrectAnswer }) 
       {/* Status Header */}
       <div className="max-w-3xl mx-auto flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 px-1">
         <span>
-          {direction === 'de-en' ? 'GERMAN ➔ ENGLISH' : 'ENGLISH ➔ GERMAN'} • {selectedLevel} • {filteredPool.length.toLocaleString()} stored sentences
+          {direction === 'de-en' ? 'GERMAN ➔ ENGLISH' : 'ENGLISH ➔ GERMAN'} • {selectedLevel === 'ALL' ? 'ALL LEVELS' : selectedLevel}
         </span>
         <span>
           {cardsPerBoard} {cardsPerBoard === 1 ? 'card' : 'cards'}
@@ -488,7 +473,7 @@ export default function TranslationView({ onCorrectAnswer, onIncorrectAnswer }) 
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="text-xs font-bold text-slate-400 dark:text-slate-500 tabular-nums">
-                      {deckPos} / {deck.length}
+                      #{deckPos}
                     </span>
                     <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md border ${getLevelBadgeClass(item.level)}`}>
                       {item.level}

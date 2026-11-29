@@ -61,7 +61,11 @@ const TIMES_PRES = [
   { de: 'am Wochenende', en: 'at the weekend' },
   { de: 'jetzt', en: 'right now' },
   { de: 'am Montag', en: 'on Monday' },
-  { de: 'nach der Arbeit', en: 'after work' }
+  { de: 'nach der Arbeit', en: 'after work' },
+  { de: 'am Nachmittag', en: 'in the afternoon' },
+  { de: 'diese Woche', en: 'this week' },
+  { de: 'morgens', en: 'in the morning' },
+  { de: 'abends', en: 'in the evening' }
 ];
 
 const TIMES_PAST = [
@@ -70,7 +74,10 @@ const TIMES_PAST = [
   { de: 'letzte Woche', en: 'last week' },
   { de: 'am Sonntag', en: 'on Sunday' },
   { de: 'vorhin', en: 'earlier' },
-  { de: 'letzten Monat', en: 'last month' }
+  { de: 'letzten Monat', en: 'last month' },
+  { de: 'am Freitag', en: 'on Friday' },
+  { de: 'vorgestern', en: 'the day before yesterday' },
+  { de: 'letztes Jahr', en: 'last year' }
 ];
 
 // Semantically coherent verb + object pairs per topic & level
@@ -333,6 +340,133 @@ const ACTION_FRAMES = [
       ['die Grammatik mit Beispielsätzen', 'the grammar with example sentences'],
       ['eine neue Fremdsprache', 'a new foreign language']
     ]
+  },
+  // Additional rich everyday frames across all levels
+  {
+    level: 'A1', topic: 'daily',
+    pres: ['brauche', 'brauchst', 'braucht', 'braucht', 'braucht', 'braucht', 'brauchen', 'braucht', 'brauchen', 'brauchen'],
+    pastAux: ['habe', 'hast', 'hat', 'hat', 'hat', 'hat', 'haben', 'habt', 'haben', 'haben'],
+    pp: 'gebraucht', sep: '',
+    enPres: ['need', 'need', 'needs', 'needs', 'needs', 'needs', 'need', 'need', 'need', 'need'],
+    enPast: 'needed',
+    objects: [
+      ['ein neues Wörterbuch für den Kurs', 'a new dictionary for the course'],
+      ['dringend eine kurze Pause', 'an urgent short break'],
+      ['noch etwas mehr Zeit', 'a little more time'],
+      ['frische Milch für den Kaffee', 'fresh milk for the coffee']
+    ]
+  },
+  {
+    level: 'A2', topic: 'home',
+    pres: ['repariere', 'reparierst', 'repariert', 'repariert', 'repariert', 'repariert', 'reparieren', 'repariert', 'reparieren', 'reparieren'],
+    pastAux: ['habe', 'hast', 'hat', 'hat', 'hat', 'hat', 'haben', 'habt', 'haben', 'haben'],
+    pp: 'repariert', sep: '',
+    enPres: ['repair', 'repair', 'repairs', 'repairs', 'repairs', 'repairs', 'repair', 'repair', 'repair', 'repair'],
+    enPast: 'repaired',
+    objects: [
+      ['das kaputte Fahrrad im Hof', 'the broken bicycle in the yard'],
+      ['die alte Lampe im Flur', 'the old lamp in the hallway'],
+      ['den Drucker im Arbeitszimmer', 'the printer in the study'],
+      ['das Küchenfenster vor dem Winter', 'the kitchen window before winter']
+    ]
+  },
+  {
+    level: 'A2', topic: 'travel',
+    pres: ['packe', 'packst', 'packt', 'packt', 'packt', 'packt', 'packen', 'packt', 'packen', 'packen'],
+    pastAux: ['habe', 'hast', 'hat', 'hat', 'hat', 'hat', 'haben', 'habt', 'haben', 'haben'],
+    pp: 'eingepackt', sep: 'ein',
+    enPres: ['pack', 'pack', 'packs', 'packs', 'packs', 'packs', 'pack', 'pack', 'pack', 'pack'],
+    enPast: 'packed',
+    objects: [
+      ['den großen Koffer für den Urlaub', 'the big suitcase for the holiday'],
+      ['eine Regenjacke und Wanderschuhe', 'a rain jacket and hiking boots'],
+      ['das Ladekabel für das Handy', 'the charging cable for the mobile phone'],
+      ['warme Pullover für die Berge', 'warm jumpers for the mountains']
+    ]
+  },
+  {
+    level: 'A2', topic: 'social',
+    pres: ['lade', 'lädst', 'lädt', 'lädt', 'lädt', 'lädt', 'laden', 'ladet', 'laden', 'laden'],
+    pastAux: ['habe', 'hast', 'hat', 'hat', 'hat', 'hat', 'haben', 'habt', 'haben', 'haben'],
+    pp: 'eingeladen', sep: 'ein',
+    enPres: ['invite', 'invite', 'invites', 'invites', 'invites', 'invites', 'invite', 'invite', 'invite', 'invite'],
+    enPast: 'invited',
+    objects: [
+      ['alle Nachbarn zum Grillen', 'all the neighbours for a barbecue'],
+      ['die Kollegen ins Restaurant', 'colleagues to the restaurant'],
+      ['die Familie zur Geburtstagsfeier', 'the family to the birthday party'],
+      ['gute Freunde zum Abendessen', 'good friends for dinner']
+    ]
+  },
+  {
+    level: 'B1', topic: 'tech',
+    pres: ['aktualisiere', 'aktualisierst', 'aktualisiert', 'aktualisiert', 'aktualisiert', 'aktualisiert', 'aktualisieren', 'aktualisiert', 'aktualisieren', 'aktualisieren'],
+    pastAux: ['habe', 'hast', 'hat', 'hat', 'hat', 'hat', 'haben', 'habt', 'haben', 'haben'],
+    pp: 'aktualisiert', sep: '',
+    enPres: ['update', 'update', 'updates', 'updates', 'updates', 'updates', 'update', 'update', 'update', 'update'],
+    enPast: 'updated',
+    objects: [
+      ['die Datenbank auf dem Server', 'the database on the server'],
+      ['alle Programme auf dem Computer', 'all programmes on the computer'],
+      ['die wichtigen Kontakte im Handy', 'the important contacts on the phone'],
+      ['den Zeitplan für das Projekt', 'the schedule for the project']
+    ]
+  },
+  {
+    level: 'B1', topic: 'work',
+    pres: ['erkläre', 'erklärst', 'erklärt', 'erklärt', 'erklärt', 'erklärt', 'erklären', 'erklärt', 'erklären', 'erklären'],
+    pastAux: ['habe', 'hast', 'hat', 'hat', 'hat', 'hat', 'haben', 'habt', 'haben', 'haben'],
+    pp: 'erklärt', sep: '',
+    enPres: ['explain', 'explain', 'explains', 'explains', 'explains', 'explains', 'explain', 'explain', 'explain', 'explain'],
+    enPast: 'explained',
+    objects: [
+      ['dem neuen Praktikanten den Ablauf', 'the process to the new intern'],
+      ['die wichtigsten Regeln im Meeting', 'the most important rules in the meeting'],
+      ['das komplexe Thema ganz ruhig', 'the complex topic very calmly'],
+      ['die Änderungen im Vertrag genau', 'the changes in the contract accurately']
+    ]
+  },
+  {
+    level: 'A2', topic: 'food',
+    pres: ['backe', 'bäckst', 'bäckt', 'bäckt', 'bäckt', 'bäckt', 'backen', 'backt', 'backen', 'backen'],
+    pastAux: ['habe', 'hast', 'hat', 'hat', 'hat', 'hat', 'haben', 'habt', 'haben', 'haben'],
+    pp: 'gebacken', sep: '',
+    enPres: ['bake', 'bake', 'bakes', 'bakes', 'bakes', 'bakes', 'bake', 'bake', 'bake', 'bake'],
+    enPast: 'baked',
+    objects: [
+      ['einen frischen Apfelkuchen mit Zimt', 'a fresh apple cake with cinnamon'],
+      ['knuspriges Brot für das Frühstück', 'crispy bread for breakfast'],
+      ['eine kleine Torte für den Geburtstag', 'a small gateau for the birthday'],
+      ['warme Brötchen im Backofen', 'warm bread rolls in the oven']
+    ]
+  },
+  {
+    level: 'A2', topic: 'health',
+    pres: ['nehme', 'nimmst', 'nimmt', 'nimmt', 'nimmt', 'nimmt', 'nehmen', 'nehmt', 'nehmen', 'nehmen'],
+    pastAux: ['habe', 'hast', 'hat', 'hat', 'hat', 'hat', 'haben', 'habt', 'haben', 'haben'],
+    pp: 'genommen', sep: '',
+    enPres: ['take', 'take', 'takes', 'takes', 'takes', 'takes', 'take', 'take', 'take', 'take'],
+    enPast: 'took',
+    objects: [
+      ['die Tablette mit einem Glas Wasser', 'the tablet with a glass of water'],
+      ['zwei Tage Urlaub zur Erholung', 'two days of leave to recover'],
+      ['das gesunde Mittagessen mit', 'the healthy lunch along'],
+      ['einen Termin beim Zahnarzt', 'an appointment at the dentist']
+    ]
+  },
+  {
+    level: 'B1', topic: 'shopping',
+    pres: ['vergleiche', 'vergleichst', 'vergleicht', 'vergleicht', 'vergleicht', 'vergleicht', 'vergleichen', 'vergleicht', 'vergleichen', 'vergleichen'],
+    pastAux: ['habe', 'hast', 'hat', 'hat', 'hat', 'hat', 'haben', 'habt', 'haben', 'haben'],
+    pp: 'verglichen', sep: '',
+    enPres: ['compare', 'compare', 'compares', 'compares', 'compares', 'compares', 'compare', 'compare', 'compare', 'compare'],
+    enPast: 'compared',
+    objects: [
+      ['die Preise in drei Geschäften', 'the prices in three shops'],
+      ['die Angebote für den neuen Stromtarif', 'the offers for the new electricity tariff'],
+      ['verschiedene Modelle vor dem Kauf', 'different models before buying'],
+      ['die Bewertungen auf der Webseite', 'the reviews on the website']
+    ]
   }
 ];
 
@@ -386,20 +520,39 @@ const B1_MAIN_CLAUSES = [
   ['health', 'Ich gehe heute früh ins Bett', 'I am going to bed early today'],
   ['social', 'Wir treffen uns im Café', 'We are meeting at the café'],
   ['food', 'Wir kochen heute selbst', 'We are cooking ourselves today'],
-  ['shopping', 'Ich gehe noch kurz in die Stadt', 'I am quickly going into town']
+  ['shopping', 'Ich gehe noch kurz in die Stadt', 'I am quickly going into town'],
+  ['travel', 'Wir packen unsere Koffer schon heute Abend', 'We are already packing our suitcases this evening'],
+  ['work', 'Unser Team verschiebt die Besprechung auf morgen', 'Our team is postponing the meeting to tomorrow'],
+  ['tech', 'Ich sichere meine Daten regelmäßig auf einer Festplatte', 'I back up my data regularly on a hard drive'],
+  ['health', 'Sie macht nach der Arbeit einen langen Spaziergang', 'She goes for a long walk after work'],
+  ['home', 'Wir lassen das Fenster im Schlafzimmer offen', 'We leave the window in the bedroom open'],
+  ['social', 'Er ruft seine Eltern am Abend noch einmal an', 'He calls his parents again in the evening']
 ];
 
 const B1_SUB_CLAUSES = [
   ['weather', 'weil es draußen stark regnet', 'because it is raining heavily outside'],
   ['weather', 'obwohl die Sonne heute scheint', 'although the sun is shining today'],
   ['weather', 'weil für den Abend ein Gewitter gemeldet ist', 'because a thunderstorm is forecast for the evening'],
+  ['weather', 'obwohl der Wind ziemlich kalt ist', 'although the wind is quite cold'],
   ['daily', 'weil ich am Nachmittag viel Zeit habe', 'because I have plenty of time in the afternoon'],
+  ['daily', 'bevor die Woche wieder richtig stressig wird', 'before the week gets really stressful again'],
   ['work', 'obwohl der Termin sehr kurzfristig war', 'although the appointment was at very short notice'],
+  ['work', 'damit morgen alles pünktlich fertig ist', 'so that everything is ready on time tomorrow'],
   ['travel', 'weil der Verkehr auf der Autobahn stockt', 'because traffic on the motorway is backed up'],
+  ['travel', 'obwohl der Bahnhof heute sehr voll ist', 'although the train station is very crowded today'],
   ['health', 'weil ich mich nach der Woche etwas müde fühle', 'because I feel a bit tired after the week'],
+  ['health', 'damit wir morgen wieder fit sind', 'so that we are fit again tomorrow'],
   ['social', 'weil wir etwas Wichtiges besprechen möchten', 'because we would like to discuss something important'],
   ['food', 'weil das Restaurant heute geschlossen ist', 'because the restaurant is closed today'],
-  ['tech', 'obwohl die Internetverbindung heute langsam ist', 'although the internet connection is slow today']
+  ['tech', 'obwohl die Internetverbindung heute langsam ist', 'although the internet connection is slow today'],
+  ['tech', 'damit keine wichtigen Dateien verloren gehen', 'so that no important files get lost']
+];
+
+const QUESTION_STARTERS = [
+  { de: 'Wann', en: 'When' },
+  { de: 'Warum', en: 'Why' },
+  { de: 'Wie oft', en: 'How often' },
+  { de: 'Wo', en: 'Where' }
 ];
 
 function buildTranslationDataset() {
@@ -445,16 +598,16 @@ function buildTranslationDataset() {
       const sepPart = frame.sep ? ` ${frame.sep}` : '';
 
       for (const [objDe, objEn] of frame.objects) {
-        // Pick 3 time adverbials per object for Präsens and 2 for Perfekt to keep clean variety & reach ~5,500
-        for (let tIdx = 0; tIdx < 3; tIdx++) {
+        // Present tense variations
+        for (let tIdx = 0; tIdx < 4; tIdx++) {
           const time = TIMES_PRES[(sIdx + tIdx) % TIMES_PRES.length];
           const de = `${subj.de} ${deVerb} ${time.de} ${objDe}${sepPart}.`;
           const en = `${subj.en} ${enVerb} ${objEn} ${time.en}.`;
           addSentence(frame.level, frame.topic, de, en);
         }
 
-        // Perfekt
-        for (let pIdx = 0; pIdx < 2; pIdx++) {
+        // Perfekt variations
+        for (let pIdx = 0; pIdx < 3; pIdx++) {
           const timePast = TIMES_PAST[(sIdx + pIdx) % TIMES_PAST.length];
           const aux = frame.pastAux[sIdx];
           const de = `${subj.de} ${aux} ${timePast.de} ${objDe} ${frame.pp}.`;
@@ -465,31 +618,71 @@ function buildTranslationDataset() {
     }
   }
 
-  // 4. Modal verb sentences: 4 modals * 10 subjects * 18 infPhrases * 3 times
+  // 4. Modal verb sentences + question forms
   for (const modal of MODALS) {
     for (let sIdx = 0; sIdx < SUBJECTS.length; sIdx++) {
       const subj = SUBJECTS[sIdx];
       for (let iIdx = 0; iIdx < MODAL_INF_PHRASES.length; iIdx++) {
         const [lvl, top, infDe, infEn] = MODAL_INF_PHRASES[iIdx];
-        for (let tIdx = 0; tIdx < 2; tIdx++) {
+        for (let tIdx = 0; tIdx < 3; tIdx++) {
           const time = TIMES_PRES[(sIdx + iIdx + tIdx) % TIMES_PRES.length];
           const de = `${subj.de} ${modal.de[sIdx]} ${time.de} ${infDe}.`;
           const en = `${subj.en} ${modal.en[sIdx]} ${infEn} ${time.en}.`;
           addSentence(lvl, top, de, en);
         }
+
+        // Question forms for A1/A2/B1 variety
+        const q = QUESTION_STARTERS[(sIdx + iIdx) % QUESTION_STARTERS.length];
+        const enAux = subj.en3 ? 'does' : 'do';
+        const enMod = modal.de[sIdx] === 'kann' || modal.de[sIdx] === 'kannst' || modal.de[sIdx] === 'können' || modal.de[sIdx] === 'könnt'
+          ? 'can'
+          : modal.de[sIdx].startsWith('möcht')
+          ? 'would'
+          : null;
+        if (enMod === 'can') {
+          addSentence(lvl, top, `${q.de} ${modal.de[sIdx]} ${subj.deLow} ${infDe}?`, `${q.en} can ${subj.en.toLowerCase()} ${infEn}?`);
+        } else if (enMod === 'would') {
+          addSentence(lvl, top, `${q.de} ${modal.de[sIdx]} ${subj.deLow} ${infDe}?`, `${q.en} would ${subj.en.toLowerCase()} like to ${infEn}?`);
+        } else {
+          addSentence(lvl, top, `${q.de} ${modal.de[sIdx]} ${subj.deLow} ${infDe}?`, `${q.en} ${enAux} ${subj.en.toLowerCase()} ${modal.en[sIdx]} ${infEn}?`);
+        }
       }
     }
   }
 
-  // 5. B1 subordinate clause sentences + time-first inversion sentences
+  // 5. B1 subordinate clause sentences
   for (const [top1, mainDe, mainEn] of B1_MAIN_CLAUSES) {
     for (const [top2, subDe, subEn] of B1_SUB_CLAUSES) {
       addSentence('B1', top2 || top1, `${mainDe}, ${subDe}.`, `${mainEn} ${subEn}.`);
     }
   }
 
-  // Cap smoothly at 5,500 if exceeded, or return full set between 5,000-6,000
-  return list.slice(0, 5600);
+  // 6. Yes/No questions from action frames (keeps total cleanly at 10,000)
+  for (const frame of ACTION_FRAMES) {
+    for (let sIdx = 0; sIdx < SUBJECTS.length; sIdx++) {
+      const subj = SUBJECTS[sIdx];
+      const deVerb = frame.pres[sIdx];
+      const enVerb = frame.enPres[sIdx];
+      const sepPart = frame.sep ? ` ${frame.sep}` : '';
+      const enDo = subj.en3 ? 'Does' : 'Do';
+      const baseEnVerb = subj.en3 ? ACTION_FRAMES[ACTION_FRAMES.indexOf(frame)].enPres[0] : enVerb;
+
+      for (const [objDe, objEn] of frame.objects) {
+        for (let tIdx = 0; tIdx < 3; tIdx++) {
+          const time = TIMES_PRES[(sIdx + tIdx) % TIMES_PRES.length];
+          const de = `${deVerb.charAt(0).toUpperCase() + deVerb.slice(1)} ${subj.deLow} ${time.de} ${objDe}${sepPart}?`;
+          const en = `${enDo} ${subj.en.toLowerCase()} ${baseEnVerb} ${objEn} ${time.en}?`;
+          addSentence(frame.level, frame.topic, de, en);
+          if (list.length >= 10000) break;
+        }
+        if (list.length >= 10000) break;
+      }
+      if (list.length >= 10000) break;
+    }
+    if (list.length >= 10000) break;
+  }
+
+  return list.slice(0, 10000);
 }
 
 export const TRANSLATION_SENTENCES = buildTranslationDataset();
