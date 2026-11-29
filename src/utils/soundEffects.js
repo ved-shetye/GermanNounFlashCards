@@ -69,41 +69,93 @@ class SoundEffectsManager {
   }
 
   /**
-   * Generates a tiny noise click buffer for authentic mechanical Solari flap snaps.
+   * Synthesizes a single punchy old-school mechanical typewriter keystroke:
+   * sharp metal-on-platen clack + heavy cast-iron frame thump + steel linkage transient.
    */
-  _triggerFlapSnap(atTime, volume = 0.14, centerFreq = 1800) {
+  _triggerTypewriterHit(atTime, intensity = 1.0) {
     if (!this.ctx) return;
     const sampleRate = this.ctx.sampleRate;
-    const length = Math.floor(sampleRate * 0.018);
-    const buffer = this.ctx.createBuffer(1, length, sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < length; i++) {
-      // Sharp exponential decay noise burst (like plastic flap hitting metal stop)
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.22));
+
+    // 1. Sharp metal typebar slap (high-energy short noise burst)
+    const slapLen = Math.floor(sampleRate * 0.022);
+    const slapBuf = this.ctx.createBuffer(1, slapLen, sampleRate);
+    const slapData = slapBuf.getChannelData(0);
+    for (let i = 0; i < slapLen; i++) {
+      slapData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (slapLen * 0.16));
     }
 
     const noise = this.ctx.createBufferSource();
-    noise.buffer = buffer;
+    noise.buffer = slapBuf;
 
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(centerFreq, atTime);
-    filter.Q.setValueAtTime(1.6, atTime);
+    const hp = this.ctx.createBiquadFilter();
+    hp.type = 'bandpass';
+    hp.frequency.setValueAtTime(2400 + (Math.random() * 900 - 450), atTime);
+    hp.Q.setValueAtTime(1.1, atTime);
 
-    const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(volume, atTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, atTime + 0.02);
+    const slapGain = this.ctx.createGain();
+    slapGain.gain.setValueAtTime(0.36 * intensity, atTime);
+    slapGain.gain.exponentialRampToValueAtTime(0.001, atTime + 0.022);
 
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(this.ctx.destination);
-
+    noise.connect(hp);
+    hp.connect(slapGain);
+    slapGain.connect(this.ctx.destination);
     noise.start(atTime);
-    noise.stop(atTime + 0.022);
+    noise.stop(atTime + 0.024);
+
+    // 2. Heavy mechanical platen/chassis thump
+    const thumpOsc = this.ctx.createOscillator();
+    const thumpGain = this.ctx.createGain();
+    thumpOsc.type = 'triangle';
+    thumpOsc.frequency.setValueAtTime(210 + Math.random() * 45, atTime);
+    thumpOsc.frequency.exponentialRampToValueAtTime(62, atTime + 0.022);
+
+    thumpGain.gain.setValueAtTime(0.24 * intensity, atTime);
+    thumpGain.gain.exponentialRampToValueAtTime(0.001, atTime + 0.024);
+
+    thumpOsc.connect(thumpGain);
+    thumpGain.connect(this.ctx.destination);
+    thumpOsc.start(atTime);
+    thumpOsc.stop(atTime + 0.026);
+
+    // 3. Brief metallic linkage click overtone
+    const metalOsc = this.ctx.createOscillator();
+    const metalGain = this.ctx.createGain();
+    metalOsc.type = 'square';
+    metalOsc.frequency.setValueAtTime(3800 + Math.random() * 800, atTime);
+    metalOsc.frequency.exponentialRampToValueAtTime(1600, atTime + 0.008);
+
+    metalGain.gain.setValueAtTime(0.055 * intensity, atTime);
+    metalGain.gain.exponentialRampToValueAtTime(0.001, atTime + 0.009);
+
+    metalOsc.connect(metalGain);
+    metalGain.connect(this.ctx.destination);
+    metalOsc.start(atTime);
+    metalOsc.stop(atTime + 0.01);
   }
 
   /**
-   * Mechanical Solari split-flap board shuffling clatter (~1.2s, matching slower scramble).
+   * Classic mechanical typewriter margin bell "DING!"
+   */
+  _triggerTypewriterBell(atTime, volume = 0.08) {
+    if (!this.ctx) return;
+    [2240, 4480].forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, atTime);
+
+      gain.gain.setValueAtTime(volume / (idx + 1), atTime);
+      gain.gain.exponentialRampToValueAtTime(0.0008, atTime + 0.34);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(atTime);
+      osc.stop(atTime + 0.36);
+    });
+  }
+
+  /**
+   * Aggressive rapid old-school typewriter clatter (~1.18s) ending with a crisp return hit.
    */
   playFlipBoardSound() {
     if (!this.enabled) return;
@@ -115,25 +167,25 @@ class SoundEffectsManager {
       }
 
       const now = this.ctx.currentTime;
-      const totalTicks = 22;
+      const totalHits = 28;
       let offset = 0;
 
-      for (let i = 0; i < totalTicks; i++) {
-        // Starts brisk, gently decelerates as flaps lock in
-        const step = 0.042 + (i / totalTicks) * 0.028;
-        const t = now + offset;
-        const freq = 1550 + ((i * 197) % 650);
-        const vol = 0.14 - (i / totalTicks) * 0.04;
-        this._triggerFlapSnap(t, vol, freq);
+      for (let i = 0; i < totalHits; i++) {
+        const step = 0.028 + ((i * 17) % 5) * 0.0045 + (i > 22 ? 0.014 : 0);
+        const intensity = 0.78 + (i % 4 === 0 ? 0.32 : (i % 3) * 0.08);
+        this._triggerTypewriterHit(now + offset, intensity);
         offset += step;
       }
+
+      this._triggerTypewriterHit(now + offset + 0.03, 1.25);
+      this._triggerTypewriterBell(now + offset + 0.04, 0.075);
     } catch (e) {
       console.warn('Audio play failed', e);
     }
   }
 
   /**
-   * Mechanical flap ticks + soft settle tone when translation reveals (~0.7s).
+   * Fast aggressive typewriter burst + sharp bell ding when translation appears (~0.68s).
    */
   playRevealTranslationSound() {
     if (!this.enabled) return;
@@ -145,32 +197,18 @@ class SoundEffectsManager {
       }
 
       const now = this.ctx.currentTime;
-      const totalTicks = 10;
+      const totalHits = 14;
       let offset = 0;
 
-      for (let i = 0; i < totalTicks; i++) {
-        const t = now + offset;
-        this._triggerFlapSnap(t, 0.11, 1700 + (i % 3) * 220);
-        offset += 0.055;
+      for (let i = 0; i < totalHits; i++) {
+        const step = 0.034 + ((i * 13) % 4) * 0.005;
+        const intensity = 0.8 + (i % 3 === 0 ? 0.25 : 0.05);
+        this._triggerTypewriterHit(now + offset, intensity);
+        offset += step;
       }
 
-      // Soft settle chime right as translation finishes locking in
-      const chimeTime = now + offset + 0.02;
-      const chimeOsc = this.ctx.createOscillator();
-      const chimeGain = this.ctx.createGain();
-
-      chimeOsc.type = 'sine';
-      chimeOsc.frequency.setValueAtTime(587.33, chimeTime);
-      chimeOsc.frequency.exponentialRampToValueAtTime(880, chimeTime + 0.1);
-
-      chimeGain.gain.setValueAtTime(0.07, chimeTime);
-      chimeGain.gain.exponentialRampToValueAtTime(0.001, chimeTime + 0.22);
-
-      chimeOsc.connect(chimeGain);
-      chimeGain.connect(this.ctx.destination);
-
-      chimeOsc.start(chimeTime);
-      chimeOsc.stop(chimeTime + 0.24);
+      this._triggerTypewriterHit(now + offset + 0.02, 1.15);
+      this._triggerTypewriterBell(now + offset + 0.03, 0.085);
     } catch (e) {
       console.warn('Audio play failed', e);
     }
